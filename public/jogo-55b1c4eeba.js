@@ -3328,7 +3328,7 @@ const ARMA2 = __D[0];
 const ARMA = __D[1];
 // ================= SONS GRAVADOS =================
 // Tiros: The Free Firearm Sound Library (Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney), CC0. Lâminas: Medieval Sound Effects (Ben Jaszczak, Brian Nelson), CC0. Recarga: Gun Reload Sounds, OpenGameArt, uso livre.
-const amostras = {}, TRILHA = { menu: 53.848004535, nilo: 42, guerra: 36.9230839, juizo: 85.333333333 }; let mesa = null; const volume = { musica: true, sons: true };
+const amostras = {}, TRILHA = { menu: 41.739138, nilo: 40, guerra: 30.47619, juizo: 37.894739 }; let mesa = null; const volume = { musica: true, sons: true };
 function leSons(SONS) { const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (OAC) { const o = new OAC(1, 1, 44100); const oM = CELULAR ? new OAC(1, 1, 24000) : o; for (const n in SONS) (TRILHA[n] ? oM : o).decodeAudioData(decodifica(SONS[n]).buffer, b => {
     const d = b.getChannelData(0); let pico = 0; for (let i = 0; i < d.length; i++) pico = Math.max(pico, Math.abs(d[i])); let ini = 0; if (!n.startsWith('eco') && !TRILHA[n]) while (ini < d.length && Math.abs(d[ini]) < pico * .06) ini++; // tira o silêncio que o MP3 põe no começo
     amostras[n] = { b, ini: Math.max(0, ini / b.sampleRate - .002) }; }, () => {}); } } setTimeout(() => leSons(SONS), 900);
@@ -3352,15 +3352,15 @@ function somTiro() {
 function viveSom() { if (devoEco && performance.now() - ultTiro > 150) { devoEco = false; toca('eco' + (1 + (Math.random() * 2 | 0)), .55, .95 + Math.random() * .1); } } // o eco volta da cidade quando a rajada para
 { const corte0 = som.corte, estr0 = som.estrondo; som.corte = () => toca('golpe' + (1 + (Math.random() * 3 | 0)), .7, .85 + Math.random() * .3) || corte0(); som.estrondo = () => { if (toca('boom', 1, .85 + Math.random() * .3)) tom(.7, 70, 26, .45); else estr0(); }; }
 const somLamina = (x, z) => toca('lamina' + (1 + (Math.random() * 3 | 0)), .75 * longeDe(x, z), .9 + Math.random() * .25, ladoDe(x, z));
-// ---------- trilha: Desert Calmness and Fighting (Dizzy Crow), Osiris Tomb (Bobjt), Desert Mystic (PolygonDan), todas CC0, OpenGameArt ----------
+// ---------- trilha de guerra feita para este jogo (tambores, metais e baixo) ----------
 const faixa = { nome: null, g: null, s: null, seg: 0 };
 function poeMusica(nome) {
   if (!ac || faixa.nome === nome || (nome && !amostras[nome])) return; const n = ac.currentTime;
   if (faixa.g) { const { g, s } = faixa; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(0, n + 1.4); s.stop(n + 1.5); }
   faixa.nome = nome; faixa.g = faixa.s = null; if (!nome) return;
-  const s = ac.createBufferSource(), g = ac.createGain(), v = { menu: .7, nilo: .6, guerra: .62, juizo: .6 }[nome]; s.buffer = amostras[nome].b; s.loop = true; s.loopStart = .12; s.loopEnd = .12 + TRILHA[nome]; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + (nome === 'nilo' ? 2 : .5)); s.connect(g).connect(ac.destination); s.start(n, .12); faixa.g = g; faixa.s = s;
+  const s = ac.createBufferSource(), g = ac.createGain(), v = { menu: .5, nilo: .42, guerra: .5, juizo: .46 }[nome]; s.buffer = amostras[nome].b; s.loop = true; s.loopStart = .12; s.loopEnd = .12 + TRILHA[nome]; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + (nome === 'nilo' ? 2 : .5)); s.connect(g).connect(ac.destination); s.start(n, .12); faixa.g = g; faixa.s = s;
 }
-function viveMusica(dt) { const quer = !volume.musica ? null : !fase.jogando ? 'menu' : forte.on ? (forte.chefe || forte.fase === 1 && forte.tempest > .3 ? 'juizo' : 'guerra') : guerra.on ? (guerra.colosso ? 'juizo' : 'guerra') : cx.on ? (cx.chefe === apo ? 'juizo' : 'guerra') : br.on ? musicaBR() : luta.ativa || acao.on === 'fuga' ? 'juizo' : acao.on ? 'guerra' : 'nilo'; faixa.seg = quer === 'nilo' && faixa.nome && faixa.nome !== 'nilo' ? faixa.seg + dt : 0; if (quer !== 'nilo' || !faixa.nome || faixa.nome === 'menu' || faixa.seg > 2.5) poeMusica(quer); }
+function viveMusica(dt) { const quer = !volume.musica ? null : !fase.jogando ? 'menu' : forte.on ? (forte.chefe || forte.fase === 1 && forte.tempest > .3 ? 'juizo' : 'guerra') : guerra.on ? (guerra.colosso ? 'juizo' : 'guerra') : cx.on ? (cx.chefe === apo ? 'juizo' : 'guerra') : corrida.on ? 'guerra' : br.on ? musicaBR() : luta.ativa || acao.on === 'fuga' ? 'juizo' : acao.on ? 'guerra' : 'nilo'; faixa.seg = quer === 'nilo' && faixa.nome && faixa.nome !== 'nilo' ? faixa.seg + dt : 0; if (quer !== 'nilo' || !faixa.nome || faixa.nome === 'menu' || faixa.seg > 2.5) poeMusica(quer); }
 addEventListener('pointerdown', () => ligaSom()); document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 // ---------- armas (modelos do autor do jogo) ----------
 let pulso = null, misturador = null; const modelos = {}, metais = [...bastao.userData.metais];
